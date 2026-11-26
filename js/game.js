@@ -10,9 +10,11 @@
     "Some blocks are in the way. Clear a path first.",
     "Blocks can only leave through a gate they fit inside.",
     "Think about the order you pop them in.",
-    "Last one. You've got this!",
+    "Big board, lots of blocks. Stuck? Tap Hint.",
+    "Tight squeeze. Make space before you pop.",
+    "The grand finale. Pop them all!",
   ];
-  var LEVEL_COLORS = ["red", "blue", "green", "yellow", "purple"];
+  var LEVEL_COLORS = ["red", "blue", "green", "yellow", "purple", "orange"];
 
   var state = {
     index: 0,
@@ -20,6 +22,7 @@
     pieces: [],
     history: [],
     moves: 0,
+    hints: 0,
     cell: 56,
     pad: 18,
     won: false,
@@ -44,7 +47,9 @@
     });
     state.history = [];
     state.moves = 0;
+    state.hints = 0;
     state.won = false;
+    clearHint();
     $("level-label").textContent = "Lv " + (i + 1);
     $("level-name").textContent = LEVELS[i].name;
     $("hint").textContent = HINTS[i] || "";
@@ -97,10 +102,20 @@
 
     state.pieces.forEach(function (p, i) {
       if (p.gone) return;
-      var el = document.createElement("div");
-      el.className = "piece " + p.color;
+      var el = buildShape(p, "piece");
       el.dataset.index = i;
-      var has = {};
+      place(el, p);
+      el.addEventListener("pointerdown", onDown);
+      boardEl.appendChild(el);
+    });
+  }
+
+  // A block's shape: one rounded cell per square, corners rounded only where exposed.
+  function buildShape(p, cls) {
+    var C = state.cell;
+    var el = document.createElement("div");
+    el.className = cls + " " + p.color;
+    var has = {};
       p.cells.forEach(function (c) { has[c[0] + "," + c[1]] = true; });
       var r = Math.round(C * 0.28) + "px";
       p.cells.forEach(function (c) {
@@ -116,10 +131,7 @@
         ].join(" ");
         el.appendChild(cell);
       });
-      place(el, p);
-      el.addEventListener("pointerdown", onDown);
-      boardEl.appendChild(el);
-    });
+    return el;
   }
 
   function place(el, p) {
@@ -131,6 +143,7 @@
     $("moves").textContent = state.moves;
     $("moves-word").textContent = state.moves === 1 ? "move" : "moves";
     $("btn-undo").disabled = state.history.length === 0 || state.won;
+    $("btn-hint").disabled = state.won;
   }
 
   // ---------- dragging ----------
@@ -141,6 +154,7 @@
     var i = +e.currentTarget.dataset.index;
     var p = state.pieces[i];
     e.preventDefault();
+    clearHint();
     e.currentTarget.setPointerCapture(e.pointerId);
     e.currentTarget.classList.add("dragging");
     drag = {
@@ -284,11 +298,79 @@
   // ---------- undo / restart ----------
   function undo() {
     if (!state.history.length || state.won || drag) return;
+    clearHint();
     var snap = state.history.pop();
     state.pieces.forEach(function (p, i) { p.x = snap[i].x; p.y = snap[i].y; p.gone = snap[i].gone; });
     state.moves = Math.max(0, state.moves - 1);
     render();
     updateHud();
+  }
+
+  // ---------- hints ----------
+  // Works out the next drag from the current position and shows it:
+  // the block pulses, an outline marks where to slide it, and an arrow
+  // points out through the gate when it is ready to pop.
+  var hintTimer = null;
+
+  function clearHint() {
+    clearTimeout(hintTimer);
+    boardEl.querySelectorAll(".hint-ghost, .hint-arrow").forEach(function (n) { n.remove(); });
+    boardEl.querySelectorAll(".hinted").forEach(function (n) { n.classList.remove("hinted"); });
+    frameEl.querySelectorAll(".gate.hint-gate").forEach(function (n) { n.classList.remove("hint-gate"); });
+    if (state.board) $("hint").textContent = HINTS[state.index] || "";
+  }
+
+  function showHint() {
+    if (state.won || drag || !state.board) return;
+    clearHint();
+    $("hint").textContent = "Thinking…";
+    // let the text paint before the solver runs
+    hintTimer = setTimeout(function () {
+      var path = Rules.solve(state.board, state.pieces, 400000);
+      if (!path || !path.length) {
+        $("hint").textContent = "No hint found. Try Restart.";
+        return;
+      }
+      var m = path[0];
+      var p = state.pieces[m.i];
+      var C = state.cell;
+      state.hints++;
+      var el = pieceEl(m.i);
+      if (el) el.classList.add("hinted");
+
+      var moveFirst = m.x !== p.x || m.y !== p.y;
+      if (moveFirst) {
+        var ghost = buildShape(p, "hint-ghost");
+        ghost.style.transform = "translate(" + m.x * C + "px," + m.y * C + "px)";
+        boardEl.appendChild(ghost);
+      }
+      var name = p.color.charAt(0).toUpperCase() + p.color.slice(1);
+      if (m.exit) {
+        var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        p.cells.forEach(function (c) {
+          minX = Math.min(minX, c[0]); maxX = Math.max(maxX, c[0]);
+          minY = Math.min(minY, c[1]); maxY = Math.max(maxY, c[1]);
+        });
+        var arrow = document.createElement("div");
+        arrow.className = "hint-arrow " + m.exit;
+        arrow.textContent = "➜";
+        arrow.style.left = (m.x + (minX + maxX + 1) / 2) * C + "px";
+        arrow.style.top = (m.y + (minY + maxY + 1) / 2) * C + "px";
+        boardEl.appendChild(arrow);
+        var side = Rules.DIRS[m.exit].side;
+        state.board.gates.forEach(function (g, gi) {
+          if (g.side === side && g.color === p.color) {
+            var gEl = frameEl.querySelector('.gate[data-gate="' + gi + '"]');
+            if (gEl) gEl.classList.add("hint-gate");
+          }
+        });
+        $("hint").textContent = moveFirst
+          ? name + " block: slide to the outline, then out its gate."
+          : "Pop the " + p.color + " block out through its gate!";
+      } else {
+        $("hint").textContent = "Slide the " + p.color + " block to the outline.";
+      }
+    }, 30);
   }
 
   // ---------- win / menus ----------
@@ -300,7 +382,8 @@
     $("win-title").textContent = last ? "All clear!" : "Level clear!";
     $("win-text").textContent = last
       ? "You popped every level in Bubble. Nice work!"
-      : "Popped in " + state.moves + " move" + (state.moves === 1 ? "" : "s") + ".";
+      : "Popped in " + state.moves + " move" + (state.moves === 1 ? "" : "s") +
+        (state.hints ? " with " + state.hints + " hint" + (state.hints === 1 ? "" : "s") : "") + ".";
     $("btn-next").textContent = last ? "Play again" : "Next level";
     setTimeout(function () { $("win").classList.add("show"); }, 250);
   }
@@ -324,6 +407,7 @@
   }
 
   $("btn-undo").addEventListener("click", undo);
+  $("btn-hint").addEventListener("click", showHint);
   $("btn-restart").addEventListener("click", function () { if (!drag) startLevel(state.index); });
   $("btn-levels").addEventListener("click", showMenu);
   $("btn-win-menu").addEventListener("click", function () { $("win").classList.remove("show"); showMenu(); });

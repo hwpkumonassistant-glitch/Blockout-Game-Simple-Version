@@ -101,7 +101,110 @@ var Rules = (function () {
     return gate;
   }
 
-  return { DIRS: DIRS, parseLevel: parseLevel, occupancy: occupancy, canStep: canStep, exitGate: exitGate };
+  // Every place piece i can be dragged to (others stay put), and whether it can
+  // leave through a gate along the way: { spots: [{x, y}], exit: {x, y, dir} | null }.
+  function reachable(board, pieces, i) {
+    var p = pieces[i];
+    var ox = p.x, oy = p.y;
+    var occ = occupancy(board, pieces);
+    p.cells.forEach(function (c) { occ[(oy + c[1]) * board.w + (ox + c[0])] = -1; });
+    var seen = {}, spots = [], exit = null, queue = [[ox, oy]];
+    seen[ox + "," + oy] = true;
+    var dirs = Object.keys(DIRS);
+    while (queue.length) {
+      var cur = queue.shift();
+      p.x = cur[0]; p.y = cur[1];
+      for (var k = 0; k < dirs.length; k++) {
+        if (!exit && exitGate(board, pieces, occ, i, dirs[k])) exit = { x: cur[0], y: cur[1], dir: dirs[k] };
+        if (canStep(board, pieces, occ, i, dirs[k])) {
+          var nx = cur[0] + DIRS[dirs[k]].dx, ny = cur[1] + DIRS[dirs[k]].dy;
+          if (!seen[nx + "," + ny]) {
+            seen[nx + "," + ny] = true;
+            spots.push({ x: nx, y: ny });
+            queue.push([nx, ny]);
+          }
+        }
+      }
+    }
+    p.x = ox; p.y = oy;
+    return { spots: spots, exit: exit };
+  }
+
+  // Find a short list of drags that clears the board from the given position.
+  // Popping a block never hurts (it only frees space), so whenever one can pop
+  // we take it; otherwise we search the block moves, preferring states with
+  // fewer blocks left. Returns [{i, x, y, exit: dir|null}] or null.
+  function solve(board, pieces, maxNodes) {
+    maxNodes = maxNodes || 200000;
+    var W = 3;
+    function copy(ps) { return ps.map(function (p) { return { x: p.x, y: p.y, gone: p.gone, cells: p.cells, color: p.color }; }); }
+    function key(ps) { return ps.map(function (p) { return p.gone ? "X" : p.x + "," + p.y; }).join("|"); }
+    function left(ps) { return ps.filter(function (p) { return !p.gone; }).length; }
+    var heap = [];
+    function push(n) {
+      heap.push(n);
+      for (var c = heap.length - 1; c > 0;) {
+        var par = (c - 1) >> 1;
+        if (heap[par].f <= heap[c].f) break;
+        var t = heap[par]; heap[par] = heap[c]; heap[c] = t; c = par;
+      }
+    }
+    function pop() {
+      var top = heap[0], last = heap.pop();
+      if (heap.length) {
+        heap[0] = last;
+        for (var c = 0;;) {
+          var l = 2 * c + 1, r = l + 1, m = c;
+          if (l < heap.length && heap[l].f < heap[m].f) m = l;
+          if (r < heap.length && heap[r].f < heap[m].f) m = r;
+          if (m === c) break;
+          var t = heap[m]; heap[m] = heap[c]; heap[c] = t; c = m;
+        }
+      }
+      return top;
+    }
+    var start = copy(pieces);
+    var seen = {};
+    seen[key(start)] = true;
+    push({ s: start, g: 0, f: W * left(start), parent: null, move: null });
+    var count = 0;
+    while (heap.length && count++ < maxNodes) {
+      var node = pop();
+      var s = node.s;
+      if (left(s) === 0) {
+        var path = [];
+        for (var n = node; n.parent; n = n.parent) path.unshift(n.move);
+        return path;
+      }
+      var children = [];
+      var popped = false;
+      for (var i = 0; i < s.length && !popped; i++) {
+        if (s[i].gone) continue;
+        var r = reachable(board, s, i);
+        if (r.exit) {
+          var e = copy(s);
+          e[i].gone = true;
+          children = [{ s: e, move: { i: i, x: r.exit.x, y: r.exit.y, exit: r.exit.dir } }];
+          popped = true;
+          break;
+        }
+        r.spots.forEach(function (spot) {
+          var m = copy(s);
+          m[i].x = spot.x; m[i].y = spot.y;
+          children.push({ s: m, move: { i: i, x: spot.x, y: spot.y, exit: null } });
+        });
+      }
+      children.forEach(function (ch) {
+        var k = key(ch.s);
+        if (seen[k]) return;
+        seen[k] = true;
+        push({ s: ch.s, g: node.g + 1, f: node.g + 1 + W * left(ch.s), parent: node, move: ch.move });
+      });
+    }
+    return null;
+  }
+
+  return { DIRS: DIRS, parseLevel: parseLevel, occupancy: occupancy, canStep: canStep, exitGate: exitGate, reachable: reachable, solve: solve };
 })();
 
 if (typeof module !== "undefined") module.exports = Rules;

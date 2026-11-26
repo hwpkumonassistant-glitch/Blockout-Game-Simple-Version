@@ -105,6 +105,56 @@ var LEVELS = [
       { side: "right", start: 4, len: 3, color: "red" },
     ],
   },
+  {
+    name: "Squeeze",
+    grid: [
+      "AAB.CCC",
+      ".ABB..C",
+      "DD..EE.",
+      ".DFF.E.",
+      "GG.FHHH",
+      "G.II..H",
+      "JJ.I.KK",
+    ],
+    pieces: {
+      A: "blue", B: "red", C: "yellow", D: "green", E: "purple", F: "orange",
+      G: "yellow", H: "green", I: "red", J: "purple", K: "blue",
+    },
+    gates: [
+      { side: "top", start: 0, len: 3, color: "red" },
+      { side: "top", start: 4, len: 3, color: "orange" },
+      { side: "left", start: 0, len: 3, color: "purple" },
+      { side: "left", start: 4, len: 3, color: "green" },
+      { side: "right", start: 0, len: 3, color: "blue" },
+      { side: "right", start: 4, len: 3, color: "yellow" },
+    ],
+  },
+  {
+    name: "Grand Finale",
+    grid: [
+      "AABBB.CC",
+      "A..DB..C",
+      "EE.DD.FF",
+      ".EGG.HF.",
+      "II.GHH..",
+      ".IJJ.KKL",
+      "MM.J.K.L",
+      "M..NNN.L",
+    ],
+    pieces: {
+      A: "red", B: "blue", C: "green", D: "yellow", E: "purple", F: "orange", G: "red",
+      H: "blue", I: "green", J: "yellow", K: "purple", L: "orange", M: "blue", N: "red",
+    },
+    gates: [
+      { side: "top", start: 0, len: 3, color: "yellow" },
+      { side: "top", start: 5, len: 3, color: "purple" },
+      { side: "left", start: 0, len: 3, color: "orange" },
+      { side: "left", start: 5, len: 3, color: "red" },
+      { side: "right", start: 0, len: 3, color: "green" },
+      { side: "right", start: 5, len: 3, color: "blue" },
+      { side: "bottom", start: 2, len: 4, color: "red" },
+    ],
+  },
 ];
 
 if (typeof module !== "undefined") module.exports = LEVELS;
