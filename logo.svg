@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 140" role="img" aria-label="Bubble">
+  <defs>
+    <radialGradient id="b1" cx="35%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.25" stop-color="#9fe8ff"/>
+      <stop offset="1" stop-color="#2b8cff"/>
+    </radialGradient>
+    <radialGradient id="b2" cx="35%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.25" stop-color="#ffb3dc"/>
+      <stop offset="1" stop-color="#ff4fa3"/>
+    </radialGradient>
+    <radialGradient id="b3" cx="35%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.25" stop-color="#fff2a1"/>
+      <stop offset="1" stop-color="#ffc21a"/>
+    </radialGradient>
+    <linearGradient id="txt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#d8e6ff"/>
+    </linearGradient>
+  </defs>
+  <!-- bubble cluster -->
+  <circle cx="52" cy="78" r="38" fill="url(#b1)"/>
+  <circle cx="92" cy="42" r="24" fill="url(#b2)"/>
+  <circle cx="100" cy="100" r="17" fill="url(#b3)"/>
+  <ellipse cx="38" cy="62" rx="10" ry="6" fill="#fff" opacity="0.85" transform="rotate(-35 38 62)"/>
+  <ellipse cx="84" cy="33" rx="6" ry="3.5" fill="#fff" opacity="0.85" transform="rotate(-35 84 33)"/>
+  <ellipse cx="94" cy="94" rx="4.5" ry="2.6" fill="#fff" opacity="0.85" transform="rotate(-35 94 94)"/>
+  <!-- wordmark -->
+  <text x="128" y="96" font-family="'Baloo 2', 'Fredoka', 'Arial Rounded MT Bold', 'Trebuchet MS', sans-serif"
+        font-size="64" font-weight="800" fill="#1b2a6b" stroke="#1b2a6b" stroke-width="10"
+        stroke-linejoin="round" paint-order="stroke">Bubble</text>
+  <text x="128" y="92" font-family="'Baloo 2', 'Fredoka', 'Arial Rounded MT Bold', 'Trebuchet MS', sans-serif"
+        font-size="64" font-weight="800" fill="url(#txt)">Bubble</text>
+</svg>

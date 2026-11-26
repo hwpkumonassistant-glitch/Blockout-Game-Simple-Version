@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#232873">
+  <title>Bubble</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <button class="chip" id="btn-levels" aria-label="Choose level">☰</button>
+      <div class="logo small" aria-label="Bubble">
+        <svg viewBox="0 0 360 140" aria-hidden="true"><use href="#logo"/></svg>
+      </div>
+      <div class="chip" id="level-label">Lv 1</div>
+    </header>
+
+    <div class="status">
+      <span id="level-name">First Pop</span>
+      <span class="dot">•</span>
+      <span><b id="moves">0</b> <span id="moves-word">moves</span></span>
+    </div>
+
+    <main class="stage" id="stage">
+      <div class="frame" id="frame">
+        <div class="board" id="board"></div>
+      </div>
+    </main>
+
+    <p class="hint" id="hint"></p>
+
+    <footer class="controls">
+      <button class="btn" id="btn-undo">↶ Undo</button>
+      <button class="btn" id="btn-restart">↻ Restart</button>
+    </footer>
+  </div>
+
+  <!-- Start / level select -->
+  <div class="overlay show" id="menu">
+    <div class="card">
+      <div class="logo big" aria-label="Bubble">
+        <svg viewBox="0 0 360 140" aria-hidden="true"><use href="#logo"/></svg>
+      </div>
+      <p class="tag">Slide each bubble block out through the gate of the same colour.</p>
+      <div class="level-grid" id="level-grid"></div>
+    </div>
+  </div>
+
+  <!-- Level complete -->
+  <div class="overlay" id="win">
+    <div class="card">
+      <div class="burst">🫧</div>
+      <h2 id="win-title">Level clear!</h2>
+      <p id="win-text"></p>
+      <div class="row">
+        <button class="btn ghost" id="btn-win-menu">Levels</button>
+        <button class="btn primary" id="btn-next">Next level</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared logo artwork -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <radialGradient id="lb1" cx="35%" cy="30%" r="75%">
+        <stop offset="0" stop-color="#ffffff"/><stop offset="0.25" stop-color="#9fe8ff"/><stop offset="1" stop-color="#2b8cff"/>
+      </radialGradient>
+      <radialGradient id="lb2" cx="35%" cy="30%" r="75%">
+        <stop offset="0" stop-color="#ffffff"/><stop offset="0.25" stop-color="#ffb3dc"/><stop offset="1" stop-color="#ff4fa3"/>
+      </radialGradient>
+      <radialGradient id="lb3" cx="35%" cy="30%" r="75%">
+        <stop offset="0" stop-color="#ffffff"/><stop offset="0.25" stop-color="#fff2a1"/><stop offset="1" stop-color="#ffc21a"/>
+      </radialGradient>
+      <linearGradient id="ltxt" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d8e6ff"/>
+      </linearGradient>
+      <g id="logo">
+        <circle cx="52" cy="78" r="38" fill="url(#lb1)"/>
+        <circle cx="92" cy="42" r="24" fill="url(#lb2)"/>
+        <circle cx="100" cy="100" r="17" fill="url(#lb3)"/>
+        <ellipse cx="38" cy="62" rx="10" ry="6" fill="#fff" opacity="0.85" transform="rotate(-35 38 62)"/>
+        <ellipse cx="84" cy="33" rx="6" ry="3.5" fill="#fff" opacity="0.85" transform="rotate(-35 84 33)"/>
+        <ellipse cx="94" cy="94" rx="4.5" ry="2.6" fill="#fff" opacity="0.85" transform="rotate(-35 94 94)"/>
+        <text x="128" y="96" class="logo-text" fill="#1b2a6b" stroke="#1b2a6b" stroke-width="10"
+              stroke-linejoin="round" paint-order="stroke">Bubble</text>
+        <text x="128" y="92" class="logo-text" fill="url(#ltxt)">Bubble</text>
+      </g>
+    </defs>
+  </svg>
+
+  <script src="js/levels.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
